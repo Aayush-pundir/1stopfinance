@@ -156,6 +156,15 @@ a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .quote-by{margin-top:.6rem;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--cream-3)}
 .quote-by b{color:var(--gold);font-weight:700}
 
+/* ---------- intent chooser ---------- */
+.chooser-row{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.6rem}
+.chooser-btn{flex:1 1 220px;text-align:left;background:rgba(232,184,75,.05);border:1px solid var(--gold-3);border-radius:10px;padding:1.3rem 1.4rem;cursor:pointer;transition:border-color .3s,background .3s;font-family:inherit}
+.chooser-btn:hover,.chooser-btn:focus-visible{border-color:var(--gold-d);background:rgba(232,184,75,.1)}
+.chooser-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.chooser-label{display:block;font-size:1rem;color:var(--cream);font-weight:400;margin-bottom:.5rem;line-height:1.4}
+.chooser-sub{display:block;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.chooser-skip{margin-top:1.4rem;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--cream-3)}
+
 /* ---------- CTA row extras ---------- */
 .cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:2.4rem}
 .cta-choice{display:flex;flex-direction:column;align-items:center;gap:.85rem}
@@ -288,6 +297,24 @@ body.no-fx .card *{opacity:1!important;transform:none!important}
     </div>
   </section>
 
+  <section class="ch" data-dot="Choose" data-piece="seed">
+    <div class="card chooser-card">
+      <div class="eyebrow">Before You Dive In</div>
+      <h2 class="ttl">What brings <em>you</em> here?</h2>
+      <div class="chooser-row">
+        <button class="chooser-btn" data-target="linkedin" type="button">
+          <span class="chooser-label">Hiring, or exploring opportunities</span>
+          <span class="chooser-sub">Jump to the quick facts ↓</span>
+        </button>
+        <button class="chooser-btn" data-target="topmate" type="button">
+          <span class="chooser-label">Need finance or strategy advice</span>
+          <span class="chooser-sub">Jump to booking a call ↓</span>
+        </button>
+      </div>
+      <p class="chooser-skip">Or scroll on for the full story ↓</p>
+    </div>
+  </section>
+
   <section class="ch" data-i="0" data-dot="Root" data-piece="seedling">
     <div class="card">
       <div class="eyebrow"><span class="eb-num">01</span> Root <span class="eb-yr">2019</span></div>
@@ -406,25 +433,12 @@ body.no-fx .card *{opacity:1!important;transform:none!important}
     </div>
   </section>
 
-  <section class="ch" data-i="9" data-dot="Recognition" data-piece="figures">
+  <section class="ch" data-i="9" data-dot="Recognition" data-piece="voices">
     <div class="card compact">
       <div class="eyebrow"><span class="eb-num">10</span> Recognition</div>
       <h2 class="ttl"><span class="scr" data-text="What the">What the</span> <span class="scr" data-text="room ">room </span><em class="scr" data-text="remembers">remembers</em></h2>
       <p class="org">From people who worked the audits and deadlines alongside me</p>
-      <div class="stats"><div class="quote-list">
-        <div class="quote">
-          <p class="quote-txt">"He single-handedly led the project, overseeing all processes and successfully concluding it... I confidently recommend him for any role that demands reliability, skill, and strong leadership."</p>
-          <p class="quote-by">Princy Dwivedi <b>·</b> ICAI, senior on the engagement</p>
-        </div>
-        <div class="quote">
-          <p class="quote-txt">"His expertise in auditing, taxation and financial reporting is commendable. A reliable person who will undoubtedly make significant contributions in the finance industry."</p>
-          <p class="quote-by">Anubhav Singh <b>·</b> Senior Data Engineer, MetLife</p>
-        </div>
-        <div class="quote">
-          <p class="quote-txt">"Aayush consistently demonstrates professionalism, dedication, and a strong work ethic. His expertise in audit and assurance has been instrumental in achieving our team's goals."</p>
-          <p class="quote-by">Tushar Gupta <b>·</b> Colleague, Goyal Malhotra &amp; Associates</p>
-        </div>
-      </div></div>
+      <div class="stats"><div class="quote-list" id="testimonial-list"></div></div>
     </div>
   </section>
 
@@ -463,6 +477,31 @@ body.no-fx .card *{opacity:1!important;transform:none!important}
 <script>
 (function(){
 "use strict";
+
+/* ============================================================
+   CONTENT DATA — edit this to update what shows, not the layout
+============================================================ */
+var TESTIMONIALS = [
+  { quote:"He single-handedly led the project, overseeing all processes and successfully concluding it... I confidently recommend him for any role that demands reliability, skill, and strong leadership.", name:"Princy Dwivedi", role:"ICAI, senior on the engagement" },
+  { quote:"His expertise in auditing, taxation and financial reporting is commendable. A reliable person who will undoubtedly make significant contributions in the finance industry.", name:"Anubhav Singh", role:"Senior Data Engineer, MetLife" },
+  { quote:"Aayush consistently demonstrates professionalism, dedication, and a strong work ethic. His expertise in audit and assurance has been instrumental in achieving our team's goals.", name:"Tushar Gupta", role:"Colleague, Goyal Malhotra & Associates" }
+];
+(function renderTestimonials(){
+  var wrap = document.getElementById('testimonial-list');
+  if (!wrap) return;
+  TESTIMONIALS.forEach(function(t){
+    var el = document.createElement('div');
+    el.className = 'quote';
+    var p1 = document.createElement('p'); p1.className = 'quote-txt'; p1.textContent = '"' + t.quote + '"';
+    var p2 = document.createElement('p'); p2.className = 'quote-by';
+    var nameSpan = document.createElement('span'); nameSpan.textContent = t.name;
+    var sep = document.createElement('b'); sep.textContent = '·';
+    var roleText = document.createTextNode(' ' + t.role);
+    p2.appendChild(nameSpan); p2.appendChild(document.createTextNode(' ')); p2.appendChild(sep); p2.appendChild(roleText);
+    el.appendChild(p1); el.appendChild(p2);
+    wrap.appendChild(el);
+  });
+})();
 
 /* ============================================================
    ENV / CAPABILITY DETECTION
@@ -547,7 +586,7 @@ var EMBER  = new THREE.Color('#F2A23C');
 var THEME  = {
   seed:'#E8B84B', seedling:'#D9A93F', column:'#E0B046', helix:'#E8B84B',
   torus:'#EFC25C', infinity:'#E8B84B', galaxy:'#FFE288', ribbon:'#E8C268',
-  figures:'#EFBE55', ring:'#E2AE45', converge:'#E8B84B'
+  figures:'#EFBE55', voices:'#F0C479', ring:'#E2AE45', converge:'#E8B84B'
 };
 
 /* ---------- SHAPE HELPERS ---------- */
@@ -616,307 +655,212 @@ genVariants('seed', function(t,i,v){
   return [rnd(-sp,sp)*2.2,d,rnd(-sp,sp)*2.2];
 },6);
 
-/* ROOT — DNA origins: 6 nucleic acid / molecular structures */
+/* ROOT — Ledger: it started with numbers */
 genVariants('seedling', function(t,i,v){
-  var y=(t-.5)*7.5;
-  if(v===0){ /* B-DNA double helix — wider radius */
-    var arm=i%2, a=y*1.55+arm*Math.PI;
-    if(i%9===0){ var ax=y*1.55, m=Math.random(); return [Math.cos(ax)*2.2*(m*2-1),y,Math.sin(ax)*2.2*(m*2-1)]; }
-    return [Math.cos(a)*2.2+rnd(-.07,.07),y+rnd(-.05,.05),Math.sin(a)*2.2+rnd(-.07,.07)];
+  if(v===0){ /* Ruled ledger paper — rule lines and column dividers */
+    var nRules=7, nCols=3;
+    if (i%3!==0){
+      var ri=i%nRules, ry=-3.3+ri*(6.6/(nRules-1));
+      return [rnd(-3.3,3.3), ry+rnd(-.04,.04), rnd(-.3,.3)];
+    }
+    var ci=Math.floor(i/3)%nCols, cx=-2.0+ci*2.0;
+    return [cx+rnd(-.04,.04), rnd(-3.3,3.3), rnd(-.3,.3)];
   }
-  if(v===1){ /* A-DNA — wider pitch, 11bp/turn */
-    var arm2=i%2, a2=y*2.1+arm2*Math.PI;
-    if(i%7===0){ var ax2=y*2.1, m2=Math.random(); return [Math.cos(ax2)*2.5*(m2*2-1),y,Math.sin(ax2)*2.5*(m2*2-1)]; }
-    return [Math.cos(a2)*2.5+rnd(-.06,.06),y+rnd(-.05,.05),Math.sin(a2)*2.5+rnd(-.06,.06)];
+  if(v===1){ /* A checkmark — the first tick in the ledger */
+    var seg = t<.35 ? 0 : 1;
+    var lt = seg===0 ? t/.35 : (t-.35)/.65;
+    var p0 = seg===0 ? [-2.3,-.2] : [-.7,-2.7];
+    var p1 = seg===0 ? [-.7,-2.7] : [3.1,3.3];
+    var x2=p0[0]+(p1[0]-p0[0])*lt, y2=p0[1]+(p1[1]-p0[1])*lt;
+    return [x2+rnd(-.12,.12), y2+rnd(-.12,.12), rnd(-.3,.3)];
   }
-  if(v===2){ /* Protein α-helix — tight coil, R=1.2, pitch 1.5Å */
-    var a3=y*3.8+rnd(-.04,.04), R3=1.8;
-    return [Math.cos(a3)*R3+rnd(-.08,.08),y+rnd(-.04,.04),Math.sin(a3)*R3+rnd(-.08,.08)];
-  }
-  if(v===3){ /* RNA hairpin — straight stem + arched loop */
-    if(y>1.6){ var lp=(y-1.6)/1.2*Math.PI; return [Math.cos(lp+(i%2)*Math.PI)*2.0,1.6+Math.sin(lp)*2.2,Math.sin(lp+(i%2)*Math.PI)*1.2]; }
-    var a4=y*1.5+(i%2)*Math.PI; return [Math.cos(a4)*1.9+rnd(-.06,.06),y,Math.sin(a4)*1.9+rnd(-.06,.06)];
-  }
-  if(v===4){ /* Chromatin solenoid — supercoiled fiber */
-    var sc=y*0.85+(i%2)*Math.PI, rc=2.0+Math.sin(y*2.2)*.7;
-    return [Math.cos(sc)*rc+rnd(-.14,.14),y+Math.sin(y*3)*.2+rnd(-.08,.08),Math.sin(sc)*rc+rnd(-.14,.14)];
-  }
-  /* v5 — Triple helix: three arms 120° apart */
-  var arm5=i%3, a6=y*1.5+arm5*(Math.PI*2/3);
-  if(i%8===0){ var ax6=y*1.5, m5=Math.random(), a5=ax6+arm5*(Math.PI*2/3); return [Math.cos(a5)*2.1*(m5*2-1),y,Math.sin(a5)*2.1*(m5*2-1)]; }
-  return [Math.cos(a6)*2.1+rnd(-.06,.06),y+rnd(-.05,.05),Math.sin(a6)*2.1+rnd(-.06,.06)];
-},6);
+  /* v2 — The first trendline, rising out of ruled paper */
+  var ruleY = -3.4 + (i%7)*1.05;
+  if (Math.random()<.4) return [rnd(-3.4,3.4), ruleY+rnd(-.05,.05), rnd(-.4,.4)];
+  var x3=-3.4+t*6.8, y3=-2.6+t*5.6;
+  return [x3+rnd(-.1,.1), y3+rnd(-.1,.1), rnd(-.3,.3)];
+},3);
 
-/* FOUNDATION — Monumental structures: human mastery over stone/math */
+/* FOUNDATION — The base everything else stands on */
 genVariants('column', function(t,i,v){
-  if(v===0){ /* Black Monolith — 1:4:9 (1²:2²:3²), wider */
-    var f=Math.random();
-    if(f<.28) return [rnd(-1.2,1.2),rnd(-3.2,3.2),(Math.random()<.5?-2.7:2.7)+rnd(-.03,.03)];
-    if(f<.56) return [(Math.random()<.5?-1.2:1.2)+rnd(-.03,.03),rnd(-3.2,3.2),rnd(-2.7,2.7)];
-    return [rnd(-1.2,1.2),(Math.random()<.5?-3.2:3.2)+rnd(-.05,.05),rnd(-2.7,2.7)];
+  if(v===0){ /* A single solid block — the base is set */
+    return [rnd(-.9,.9), rnd(-3.2,3.2), rnd(-.6,.6)];
   }
-  if(v===1){ /* Egyptian Pyramid — 4 faces, apex at top */
-    var side=Math.floor(Math.random()*4), prog=Math.random();
-    var h=3.2-prog*3.2, base=prog*3.0;
-    var a=(side+Math.random()*.98)*Math.PI*.5;
-    return [Math.cos(a)*base,h-3.2,Math.sin(a)*base];
+  if(v===1){ /* Three stepped bars — a foundation that grows */
+    var BX=[-2.2,0,2.2], BH=[2.0,3.0,4.0], bi=i%3, bx=BX[bi], bh=BH[bi];
+    return [bx+rnd(-.6,.6), -3.2+Math.random()*bh, rnd(-.6,.6)];
   }
-  if(v===2){ /* Ziggurat — 5 stepped levels */
-    var lv=Math.floor(Math.random()*5), lw=[3.2,2.4,1.7,1.0,.4][lv], lh=[-2.8,-1.3,.0,1.3,2.6][lv];
-    var a3=Math.random()*Math.PI*2;
-    return [Math.cos(a3)*lw+rnd(-.07,.07),lh+rnd(-.07,.07),Math.sin(a3)*lw+rnd(-.07,.07)];
-  }
-  if(v===3){ /* Stonehenge — 30 uprights + lintels on R=3.0 */
-    var nst=30, si=i%nst, ang=si/nst*Math.PI*2+rnd(-.04,.04), R=3.0;
-    if(Math.random()<.22) return [Math.cos(ang)*R+rnd(-.09,.09),2.8+rnd(-.05,.05),Math.sin(ang)*R+rnd(-.09,.09)];
-    return [Math.cos(ang)*R+rnd(-.07,.07),rnd(-2.8,2.4),Math.sin(ang)*R+rnd(-.07,.07)];
-  }
-  if(v===4){ /* Obelisk — 4-sided tapered, H=7 */
-    var yp=rnd(-3.5,3.5), w=Math.max(.06,.8*(1-(yp+3.5)/7));
-    var a5=Math.floor(Math.random()*4)*Math.PI*.5+rnd(-.06,.06);
-    return [Math.cos(a5)*w,yp,Math.sin(a5)*w];
-  }
-  /* v5 — Crystal lattice — FCC unit cells tiled 3×3×3 */
-  var cx=((i%3)-1)*2.2, cy=(Math.floor(i/3)%3-1)*2.2, cz=(Math.floor(i/9)%3-1)*2.2;
-  var jit=.25;
-  /* face centres */
-  var fc=Math.floor(Math.random()*3);
-  if(fc===0) return [cx+rnd(-jit,jit),cy+rnd(-1,1)*1.1,cz+rnd(-jit,jit)];
-  if(fc===1) return [cx+rnd(-1,1)*1.1,cy+rnd(-jit,jit),cz+rnd(-jit,jit)];
-  return [cx+rnd(-jit,jit),cy+rnd(-jit,jit),cz+rnd(-1,1)*1.1];
-},6);
+  /* v2 — Floor and column: the base, and what rises from it */
+  if (Math.random()<.4) return [rnd(-3.5,3.5), -3.2+rnd(-.12,.12), rnd(-1.2,1.2)];
+  return [rnd(-.8,.8), -3.2+Math.random()*6.2, rnd(-.5,.5)];
+},3);
 
-/* INTERMEDIATE — Growth patterns: golden ratio / self-similar math */
+/* INTERMEDIATE — Two tracks, carried at once */
 genVariants('helix', function(t,i,v){
-  if(v===0){ /* Fibonacci 5-arm galaxy spiral */
-    var arm=i%5, r=Math.pow(t,.52)*4.5, a=r*2.5+arm*(Math.PI*2/5)+rnd(-.07,.07);
-    return [r*Math.cos(a),(Math.sin(a*.3)*.45+rnd(-.1,.1))*(1-r/5.2),r*Math.sin(a)];
+  var y=(t-.5)*7;
+  if(v===0){ /* Two tracks, converging toward one focus */
+    var side = i%2===0?1:-1;
+    var conv = Math.pow((y+3.5)/7,1.4);
+    var x = side*1.9*(1-conv);
+    return [x+rnd(-.08,.08), y+rnd(-.05,.05), rnd(-.3,.3)];
   }
-  if(v===1){ /* Nautilus — equiangular spiral cross-section, large */
-    var ang=t*Math.PI*5.5, r2=Math.exp(ang*.19)*.22;
-    r2=Math.min(r2,4.5);
-    return [r2*Math.cos(ang)+rnd(-.09,.09),rnd(-.2,.2),r2*Math.sin(ang)+rnd(-.09,.09)];
+  if(v===1){ /* A ladder — two columns, rungs between them */
+    if (i%11===0){ var ry=-3.3+Math.floor(Math.random()*8)*.9; return [rnd(-1.6,1.6), ry+rnd(-.06,.06), rnd(-.2,.2)]; }
+    var side2 = i%2===0?-1.6:1.6;
+    return [side2+rnd(-.08,.08), y+rnd(-.05,.05), rnd(-.25,.25)];
   }
-  if(v===2){ /* Sunflower phyllotaxis — Fermat spiral, fills disc */
-    var phi2=2.3999632, n2=t*COUNT, r3=Math.sqrt(n2/COUNT)*4.3, a3=n2*phi2;
-    return [r3*Math.cos(a3)+rnd(-.07,.07),rnd(-.14,.14),r3*Math.sin(a3)+rnd(-.07,.07)];
-  }
-  if(v===3){ /* Pinecone helical lattice (m=8 n=13) */
-    var m=8, n3=13, idx=i%(m*n3), u=idx%m, w=Math.floor(idx/m);
-    var r4=.6+w*.26, h=w*.56-3.5, a4=u*(Math.PI*2/m)+w*(Math.PI*2/n3);
-    return [r4*Math.cos(a4)+rnd(-.05,.05),h+rnd(-.04,.04),r4*Math.sin(a4)+rnd(-.05,.05)];
-  }
-  if(v===4){ /* Rose curve — rhodonea k=7, large */
-    var a5=t*Math.PI*2*7, r5=Math.cos(7*a5)*4.0;
-    return [r5*Math.cos(a5)+rnd(-.07,.07),rnd(-.18,.18),r5*Math.sin(a5)+rnd(-.07,.07)];
-  }
-  /* v5 — Coriolis double-vortex */
-  var sign=i%2===0?1:-1, ang2=t*Math.PI*4*sign, r6=Math.pow(t,.4)*4.2;
-  return [r6*Math.cos(ang2)+rnd(-.1,.1),(1-t)*sign*2.5+rnd(-.12,.12),r6*Math.sin(ang2)+rnd(-.1,.1)];
-},6);
+  /* v2 — Two staircases, ascending together */
+  var side3 = i%2===0?-1.1:1.1;
+  var steps=7, st=Math.floor(t*steps), stepY=-3.3+st*(6.6/steps);
+  return [side3+rnd(-.5,.5), stepY+rnd(-.08,.08), rnd(-.3,.3)];
+},3);
 
-/* CRAFT — Orbital precision: Saturn, rings, knots, structures */
+/* CRAFT — Audit: a closer look, confirmed */
 genVariants('torus', function(t,i,v){
-  if(v===0){ /* Saturn — planet body (R=1.4) + 5 ring bands */
-    if(i<COUNT*.18){ var r=Math.pow(Math.random(),.5)*1.4, th=Math.random()*Math.PI*2, ph=Math.acos(rnd(-1,1)); return [r*Math.sin(ph)*Math.cos(th),r*Math.cos(ph)*.9,r*Math.sin(ph)*Math.sin(th)]; }
-    var radii=[1.7,2.1,2.55,3.05,3.55], ww=[.07,.06,.08,.05,.07], bd=Math.floor(Math.random()*5);
-    var rad=radii[bd]+rnd(-ww[bd],ww[bd]), a=Math.random()*Math.PI*2;
-    return [rad*Math.cos(a),rad*Math.cos(a)*Math.sin(.465)*.14,rad*Math.sin(a)];
+  if(v===0){ /* A scan over the ledger — concentric rings on a dense core */
+    if (Math.random()<.3){ var rc=Math.pow(Math.random(),.5)*1.0, thc=Math.random()*Math.PI*2; return [rc*Math.cos(thc), rc*Math.sin(thc)*.8, rnd(-.3,.3)]; }
+    var radii=[1.6,2.3,3.0,3.7], rb=radii[i%4], a=Math.random()*Math.PI*2;
+    return [rb*Math.cos(a)+rnd(-.08,.08), rb*Math.sin(a)*.85+rnd(-.08,.08), rnd(-.3,.3)];
   }
-  if(v===1){ /* Torus knot (2,3) — trefoil on torus */
-    var u=t*Math.PI*2, p=2, q=3;
-    var r2=Math.cos(q*u)+2.8, x=r2*Math.cos(p*u)*1.1, y=r2*Math.sin(p*u)*1.1, z=-Math.sin(q*u)*1.1;
-    return [x+rnd(-.08,.08),y+rnd(-.08,.08),z+rnd(-.08,.08)];
+  if(v===1){ /* A sign-off ring — ticks around the circumference */
+    var R=2.8, nt=36, ti=i%nt, ang=ti/nt*Math.PI*2;
+    if (Math.random()<.3){ var rr=R+rnd(0,.5); return [rr*Math.cos(ang), rr*Math.sin(ang)*.85, rnd(-.2,.2)]; }
+    return [R*Math.cos(ang)+rnd(-.1,.1), R*Math.sin(ang)*.85+rnd(-.1,.1), rnd(-.3,.3)];
   }
-  if(v===2){ /* Torus knot (3,5) — cinquefoil */
-    var u2=t*Math.PI*2*5;
-    var r3=Math.cos(3*u2)+2.5, x2=r3*Math.cos(u2)*.95, y2=r3*Math.sin(u2)*.95, z2=-Math.sin(3*u2)*1.0;
-    return [x2+rnd(-.07,.07),y2+rnd(-.07,.07),z2+rnd(-.07,.07)];
-  }
-  if(v===3){ /* Pulsar magnetosphere — 5 nested tilted rings */
-    var nc=5, rc=[1.0,1.7,2.4,3.2,4.0][i%nc], tilt=(i%nc)*.22;
-    var a3=Math.random()*Math.PI*2;
-    return [rc*Math.cos(a3),rc*Math.sin(a3)*Math.sin(tilt)+rnd(-.06,.06),rc*Math.sin(a3)*Math.cos(tilt)];
-  }
-  if(v===4){ /* Dyson sphere mesh — geodesic points on R=3.8 sphere */
-    var th4=Math.random()*Math.PI*2, ph4=Math.acos(rnd(-1,1)), R4=3.8+rnd(-.05,.05);
-    return [R4*Math.sin(ph4)*Math.cos(th4),R4*Math.cos(ph4)*.7,R4*Math.sin(ph4)*Math.sin(th4)];
-  }
-  /* v5 — Accretion disk: flat spiral inflow */
-  var ang5=t*Math.PI*8, r5=.4+Math.pow(t,.5)*3.5;
-  return [r5*Math.cos(ang5)+rnd(-.09,.09),rnd(-.06,.06)*(1-.8*t),r5*Math.sin(ang5)+rnd(-.09,.09)];
-},6);
+  /* v2 — A magnifying glass: lens and handle */
+  var cxm=-.5, cym=.5, R2=2.1;
+  if (Math.random()<.78){ var a2=Math.random()*Math.PI*2; return [cxm+R2*Math.cos(a2)+rnd(-.08,.08), cym+R2*Math.sin(a2)+rnd(-.08,.08), rnd(-.3,.3)]; }
+  var hl=Math.random(), ex=cxm+R2*.707, ey=cym-R2*.707;
+  return [ex+hl*1.556+rnd(-.1,.1), ey-hl*1.556+rnd(-.1,.1), rnd(-.2,.2)];
+},3);
 
-/* EXPANSION — Infinite topology: mind-bending math objects */
+/* EXPANSION — A wider lens: one node becomes a network */
 genVariants('infinity', function(t,i,v){
-  if(v===0){ /* Möbius strip — R=2.5, wide band */
-    var u=t*Math.PI*2, vv=(Math.random()-.5)*.85;
-    return [(2.5+vv*Math.cos(u/2))*Math.cos(u),(2.5+vv*Math.cos(u/2))*Math.sin(u),vv*Math.sin(u/2)*1.8];
+  if(v===0){ /* Hub and spokes — one centre, many functions */
+    var spokes=8, si=i%spokes, ang=si/spokes*Math.PI*2, along=Math.random();
+    if (along<.12) return [rnd(-.3,.3), rnd(-.3,.3), rnd(-.3,.3)];
+    var r=along*3.6;
+    return [r*Math.cos(ang)+rnd(-.08,.08), r*Math.sin(ang)+rnd(-.08,.08), rnd(-.3,.3)];
   }
-  if(v===1){ /* Lemniscate of Bernoulli — large */
-    var a=t*Math.PI*2, d=1+Math.sin(a)*Math.sin(a);
-    return [4.0*Math.cos(a)/d+rnd(-.09,.09),4.0*Math.sin(a)*Math.cos(a)/d+rnd(-.09,.09),rnd(-.22,.22)*2.5];
+  if(v===1){ /* A sparse network — a few nodes, clear connections */
+    var NODES=[[-3,-3],[0,-3],[3,-3],[-3,0],[0,0],[3,0],[-3,3],[0,3],[3,3]];
+    var EDGES=[[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[0,3],[3,6],[1,4],[4,7],[2,5],[5,8]];
+    if (Math.random()<.4){
+      var ni=i%NODES.length, p=NODES[ni], rc=Math.pow(Math.random(),.5)*.22, ac=Math.random()*Math.PI*2;
+      return [p[0]+Math.cos(ac)*rc, p[1]+Math.sin(ac)*rc, rnd(-.2,.2)];
+    }
+    var ei=i%EDGES.length, e=EDGES[ei], p0=NODES[e[0]], p1=NODES[e[1]], lt3=Math.random();
+    return [p0[0]+(p1[0]-p0[0])*lt3+rnd(-.05,.05), p0[1]+(p1[1]-p0[1])*lt3+rnd(-.05,.05), rnd(-.15,.15)];
   }
-  if(v===2){ /* Trefoil knot — R=2.5 */
-    var u2=t*Math.PI*2, r2=.7+Math.cos(3*u2)*1.9;
-    return [(r2*Math.cos(2*u2)+rnd(-.07,.07))*1.3,(r2*Math.sin(2*u2)+rnd(-.07,.07))*1.3,Math.sin(3*u2)*1.2+rnd(-.07,.07)];
-  }
-  if(v===3){ /* Spirograph (hypotrochoid) R=3, r=1, d=2 */
-    var R=3, r3=1, d=2.2, a3=t*Math.PI*2*6;
-    var x=(R-r3)*Math.cos(a3)+d*Math.cos((R-r3)/r3*a3), y=(R-r3)*Math.sin(a3)-d*Math.sin((R-r3)/r3*a3);
-    return [x*.9+rnd(-.08,.08),y*.9+rnd(-.08,.08),rnd(-.25,.25)*1.8];
-  }
-  if(v===4){ /* Figure-8 knot — clear form */
-    var u4=t*Math.PI*2;
-    var x4=(Math.cos(u4)*(2+Math.cos(2*u4)))*1.3, y4=(Math.sin(u4)*(2+Math.cos(2*u4)))*1.3, z4=Math.sin(3*u4)*1.1;
-    return [x4+rnd(-.06,.06),y4+rnd(-.06,.06),z4+rnd(-.06,.06)];
-  }
-  /* v5 — Epitrochoid (R=2.5 r=.8 d=3.2) — spirograph petals */
-  var R5=2.5, r5=.8, d5=3.0, a5=t*Math.PI*2*8;
-  var x5=(R5+r5)*Math.cos(a5)-d5*Math.cos((R5+r5)/r5*a5);
-  var y5=(R5+r5)*Math.sin(a5)-d5*Math.sin((R5+r5)/r5*a5);
-  return [x5*.55+rnd(-.07,.07),y5*.55+rnd(-.07,.07),rnd(-.2,.2)*2];
-},6);
+  /* v2 — Two domains, linking (infinity) */
+  var a=t*Math.PI*2, d=1+Math.sin(a)*Math.sin(a);
+  return [3.6*Math.cos(a)/d+rnd(-.08,.08), 3.6*Math.sin(a)*Math.cos(a)/d+rnd(-.08,.08), rnd(-.2,.2)*2];
+},3);
 
-/* PEAK — Galactic grandeur: the moment of maximum achievement */
+/* PEAK — The numbers going up */
 genVariants('galaxy', function(t,i,v){
-  if(v===0){ /* Milky Way — central bar + 4 arms + bulge */
-    var p=Math.random();
-    if(p<.12) return [rnd(-2.0,2.0)+rnd(-.09,.09),rnd(-.14,.14),rnd(-.4,.4)];
-    if(p<.22){ var rb=Math.pow(Math.random(),2)*1.2, th=Math.random()*Math.PI*2, ph=Math.acos(rnd(-1,1)); return [rb*Math.sin(ph)*Math.cos(th),rb*Math.cos(ph)*.30,rb*Math.sin(ph)*Math.sin(th)]; }
-    var arm=i%4, r=Math.pow(Math.random(),.6)*4.4, a=r*1.3+arm*(Math.PI/2)+rnd(-.13,.13);
-    var th2=Math.max(.05,(1-r/4.6)*.2);
-    return [Math.cos(a)*r,rnd(-th2,th2),Math.sin(a)*r];
+  if(v===0){ /* Ascending bar chart */
+    var BARS=[-3.2,-2.2,-1.2,-.2,.8,1.8,2.9], BH=[.55,.95,1.3,1.85,2.5,3.3,4.3];
+    var bi=i%BARS.length, bx=BARS[bi], bh=BH[bi];
+    if(Math.random()<.86){ var by=Math.random()*bh-2.2; return [bx+rnd(-.34,.34), by, rnd(-.34,.34)]; }
+    var lt=Math.random(), lx=-3.4+lt*6.6, ly=-2.2+lt*4.6+.3;
+    return [lx+rnd(-.08,.08), ly+rnd(-.08,.08), rnd(-.15,.15)];
   }
-  if(v===1){ /* Andromeda — 2-arm inclined 15° */
-    var arm2=i%2, r2=Math.pow(Math.random(),.62)*4.5, a2=r2*1.1+arm2*Math.PI+rnd(-.2,.2);
-    var y2=Math.sin(a2)*r2*Math.sin(.26);
-    return [Math.cos(a2)*r2,y2*.28+rnd(-.12,.12),Math.sin(a2)*r2*Math.cos(.26)];
+  if(v===1){ /* Breakout — the line that clears the ceiling */
+    var x=(t-.5)*8, ceilY=1.6;
+    if (Math.random()<.15) return [x+rnd(-.2,.2), ceilY+rnd(-.05,.05), rnd(-.3,.3)];
+    var y = -2.6 + t*5.2 + (t>.72 ? (t-.72)*7.5 : 0);
+    return [x+rnd(-.12,.12), y+rnd(-.14,.14), rnd(-.3,.3)];
   }
-  if(v===2){ /* Whirlpool M51 — tight 2-arm + satellite */
-    var arm3=i%2, r3=Math.pow(Math.random(),.5)*4.2, a3=r3*2.3+arm3*Math.PI+rnd(-.11,.11);
-    if(Math.random()<.09){ var sc=rnd(.3,1.4), sth=Math.random()*Math.PI*2; return [Math.cos(sth)*sc+3.6,rnd(-.35,.35),Math.sin(sth)*sc+1.4]; }
-    return [Math.cos(a3)*r3,rnd(-.13,.13),Math.sin(a3)*r3];
-  }
-  if(v===3){ /* Sombrero — edge-on disc + bright nucleus */
-    var r4=Math.pow(Math.random(),.5)*4.4, a4=Math.random()*Math.PI*2;
-    if(Math.random()<.22) return [r4*Math.cos(a4),rnd(-.07,.07)*r4*.15,r4*Math.sin(a4)];
-    if(Math.random()<.14){ var rb2=Math.pow(Math.random(),2)*1.1, th4=Math.random()*Math.PI*2, ph4=Math.acos(rnd(-1,1)); return [rb2*Math.sin(ph4)*Math.cos(th4),rb2*Math.cos(ph4)*.9,rb2*Math.sin(ph4)*Math.sin(th4)]; }
-    return [r4*Math.cos(a4),(Math.pow(Math.random(),2)*rnd(.09,.32))*(Math.random()<.5?1:-1),r4*Math.sin(a4)];
-  }
-  if(v===4){ /* Elliptical E0 — smooth bright sphere */
-    var r5=Math.pow(Math.random(),.38)*4.0, th5=Math.random()*Math.PI*2, ph5=Math.acos(rnd(-1,1));
-    return [r5*Math.sin(ph5)*Math.cos(th5),r5*Math.cos(ph5)*.58,r5*Math.sin(ph5)*Math.sin(th5)];
-  }
-  if(v===5){ /* Irregular/Magellanic — 3 asymmetric clumps */
-    var clump=Math.floor(Math.random()*3), cx2=[0,-2.2,1.8][clump], cz2=[0,.7,-1.1][clump];
-    var r6=Math.pow(Math.random(),.5)*rnd(1.0,2.6), th6=Math.random()*Math.PI*2;
-    return [cx2+Math.cos(th6)*r6,rnd(-.28,.28),cz2+Math.sin(th6)*r6];
-  }
-  /* v6 — Ascending bar chart: the numbers going up */
-  var BARS=[-3.2,-2.2,-1.2,-.2,.8,1.8,2.9], BH=[.55,.95,1.3,1.85,2.5,3.3,4.3];
-  var bi=i%BARS.length, bx=BARS[bi], bh=BH[bi];
-  if(Math.random()<.86){
-    var by=Math.random()*bh-2.2;
-    return [bx+rnd(-.34,.34), by, rnd(-.34,.34)];
-  }
-  var lt=Math.random(), lx=-3.4+lt*6.6, ly=-2.2+lt*4.6+.3;
-  return [lx+rnd(-.08,.08), ly+rnd(-.08,.08), rnd(-.15,.15)];
-},7);
+  /* v2 — A podium: first place, centre */
+  var PX=[-2.4,0,2.4], PH=[2.2,3.6,2.8], pi=i%3, px=PX[pi], ph=PH[pi];
+  if (Math.random()<.9){ var py=Math.random()*ph-3.0; return [px+rnd(-1.0,1.0), py, rnd(-.7,.7)]; }
+  return [px+rnd(-1.0,1.0), -3.0+ph+rnd(-.05,.05), rnd(-.7,.7)];
+},3);
 
-/* SYNTHESIS I — Wave phenomena: translating data into narrative */
+/* SYNTHESIS I — Numbers tell the industry story */
 genVariants('ribbon', function(t,i,v){
-  var x=(t-.5)*9.5;
-  if(v===0){ /* Pulsar beam — helical EM wave, large amplitude */
-    var y=Math.sin(x*2.6)*2.2+rnd(-.09,.09), z=Math.cos(x*2.6)*1.1+rnd(-.09,.09);
-    if(Math.random()<.22) return [x+rnd(-.18,.18),rnd(-.28,.28),rnd(-.28,.28)];
-    return [x,y*(0.5+Math.random()*.5),z*(0.5+Math.random()*.5)];
+  var x=(t-.5)*9;
+  if(v===0){ /* A clean KPI trend, rising */
+    var y=Math.sin(x*.9)*0.6 + x*.42;
+    return [x+rnd(-.1,.1), y+rnd(-.12,.12), rnd(-.3,.3)];
   }
-  if(v===1){ /* Aurora — 3 curtain layers with phase offset */
-    var l=Math.floor(Math.random()*3);
-    var y2=Math.sin(x*1.1+(l*2.1))*2.0+l*.7, z2=l*.6+rnd(-.12,.12);
-    return [x+rnd(-.12,.12),y2,z2];
+  if(v===1){ /* A waterfall bridge — up, down, up */
+    var seg=Math.min(Math.floor(t*5),4), segT=(t*5)%1;
+    var starts=[-2.0,-1.0,0.2,-0.6,1.0], ends=[-1.0,0.2,-0.6,1.0,2.6];
+    var y2 = starts[seg]+(ends[seg]-starts[seg])*segT;
+    return [x+rnd(-.1,.1), y2+rnd(-.12,.12), rnd(-.3,.3)];
   }
-  if(v===2){ /* Gravitational wave — chirp (amplitude grows) */
-    var env=Math.exp(Math.abs(x)*.22)*.12, omega=2.8+Math.abs(x)*.18;
-    var y3=env*Math.sin(x*omega)+rnd(-.07,.07), z3=env*Math.cos(x*omega)*.55+rnd(-.07,.07);
-    return [x,y3,z3];
+  /* v2 — A ribbon, resolving into an arrow */
+  if (t<.78){
+    var y3=Math.sin(x*1.3)*(1-t)*1.4;
+    return [x+rnd(-.1,.1), y3+rnd(-.1,.1), rnd(-.3,.3)];
   }
-  if(v===3){ /* Solar flare — arching plasma loop */
-    var ang=t*Math.PI, R=3.8;
-    var y4=Math.sin(ang)*R, x4=Math.cos(ang)*R*.65;
-    var sp=Math.max(.06,.5*(1-t));
-    return [x4+rnd(-sp,sp)*1.8,y4+rnd(-sp,sp)*1.2-.6,rnd(-.35,.35)];
-  }
-  if(v===4){ /* Magnetar dipole field lines */
-    var la=t*Math.PI, lo=Math.random()*Math.PI*2, L=3.5;
-    var s2=Math.sin(la)*Math.sin(la);
-    return [L*s2*Math.cos(lo)+rnd(-.07,.07),L*s2*Math.sin(lo)+rnd(-.07,.07),L*Math.sin(la)*Math.cos(la)+rnd(-.07,.07)];
-  }
-  /* v5 — Comet: nucleus dense + two diverging tails */
-  var cx3=-4+t*9;
-  if(Math.random()<.14) return [cx3,rnd(-.14,.14),rnd(-.14,.14)];
-  var tl=Math.random()<.5?1:-1, sp2=(t*.6+.06)*2.2;
-  return [cx3,tl*sp2*rnd(.4,1)+rnd(-.08,.08),rnd(-sp2*.6,sp2*.6)];
-},6);
+  var at=(t-.78)/.22, ax=1.6+at*2.0, ay=at*2.6;
+  return [ax+rnd(-.15,.15), ay+rnd(-.15,.15), rnd(-.2,.2)];
+},3);
 
-/* SYNTHESIS II — Constellations: connecting the dots (cross-functional alignment) */
+/* SYNTHESIS II — The T-shape, fully deployed */
 genVariants('figures', function(t,i,v){
-  /* Stars scaled to ±3.5 range, connections visible */
-  var CONS=[
-    /* Orion — most recognisable, 8 stars */
-    [[-2.2,2.3],[-2.3,-2.4],[1.7,2.0],[1.5,-2.5],[-0.28,.12],[0,.12],[0.28,.12],[0.12,-.6]],
-    /* Ursa Major (Big Dipper) 7 */
-    [[-2.6,-.6],[-1.7,-.37],[-.75,-.62],[-.85,-1.5],[.5,-1.2],[1.7,-.75],[3.0,-.12]],
-    /* Cassiopeia W 5 */
-    [[-3.0,1.0],[-1.5,-.5],[0,1.0],[1.5,-.5],[3.0,.75]],
-    /* Scorpius curved 9 */
-    [[-2.8,1.0],[-1.8,.5],[-.8,.25],[0,0],[.5,-.6],[1.0,-1.5],[.75,-2.5],[0,-3.2],[-.5,-3.7]],
-    /* Leo — sickle + triangle 7 */
-    [[-2.3,1.0],[-1.5,2.0],[-.25,2.2],[.75,1.5],[1.0,.25],[-.25,-.5],[2.0,-.75]],
-    /* Southern Cross — Crux 4 */
-    [[0,2.4],[0,-2.4],[-2.0,0],[2.0,0]]
-  ];
-  var c=CONS[v%CONS.length];
-  var si=i%c.length, sr=c[si];
-  var spread=.32;
-  return [sr[0]+rnd(-spread,spread)*1.6,sr[1]+rnd(-spread,spread)*1.6,rnd(-.4,.4)];
-},6);
+  if(v===0){ /* The letter T — breadth across, depth down the middle */
+    if (Math.random()<.5) return [rnd(-3.2,3.2), 2.2+rnd(-.3,.3), rnd(-.4,.4)];
+    return [rnd(-.4,.4), rnd(-3.4,2.2), rnd(-.4,.4)];
+  }
+  if(v===1){ /* The bar as a network of functions, the stem solid */
+    if (Math.random()<.5){
+      var nodes=9, ni=i%nodes, nx=-3.2+ni*(6.4/(nodes-1));
+      if (Math.random()<.25) return [nx+rnd(-.1,.1), 2.2+rnd(-.5,.5), rnd(-.4,.4)];
+      return [nx+rnd(-.15,.15), 2.2+rnd(-.12,.12), rnd(-.2,.2)];
+    }
+    return [rnd(-.35,.35), rnd(-3.4,2.2), rnd(-.35,.35)];
+  }
+  /* v2 — A grounded T, with a base */
+  var r=Math.random();
+  if (r<.38) return [rnd(-3.0,3.0), 2.2+rnd(-.3,.3), rnd(-.4,.4)];
+  if (r<.80) return [rnd(-.4,.4), rnd(-3.0,2.2), rnd(-.4,.4)];
+  return [rnd(-1.3,1.3), -3.2+rnd(-.15,.15), rnd(-.6,.6)];
+},3);
 
-/* BEYOND WORK — Extreme phenomena: what lies beyond the visible */
+/* RECOGNITION — Voices, vouching */
+genVariants('voices', function(t,i,v){
+  if(v===0){ /* A quotation mark */
+    var which = i%2, cx = which===0?-1.2:1.2;
+    var ang=t*Math.PI*2, r=.85, qx=cx+r*Math.cos(ang), qy=1.2+r*Math.sin(ang)*1.3;
+    if (Math.random()<.3){ qy -= Math.random()*2.6; qx += rnd(-.15,.15); }
+    return [qx+rnd(-.1,.1), qy+rnd(-.1,.1), rnd(-.3,.3)];
+  }
+  if(v===1){ /* Several voices, several bubbles */
+    var bubbles=[[-2.4,1.2],[0,2.0],[2.3,.8]], bi=i%3, b=bubbles[bi];
+    var ang2=Math.random()*Math.PI*2, r2=.95;
+    return [b[0]+r2*Math.cos(ang2)+rnd(-.1,.1), b[1]+r2*Math.sin(ang2)+rnd(-.1,.1), rnd(-.3,.3)];
+  }
+  /* v2 — A circle of colleagues, vouching */
+  var n=16, ni=i%n, ang3=ni/n*Math.PI*2, R=3.0, rr2=Math.random();
+  if (rr2<.25) return [rnd(-.3,.3), rnd(-.3,.3), rnd(-.3,.3)];
+  if (rr2<.6){ var lt2=Math.random(); return [lt2*R*Math.cos(ang3)+rnd(-.08,.08), lt2*R*Math.sin(ang3)+rnd(-.08,.08), rnd(-.2,.2)]; }
+  return [R*Math.cos(ang3)+rnd(-.1,.1), R*Math.sin(ang3)+rnd(-.1,.1), rnd(-.3,.3)];
+},3);
+
+/* BEYOND WORK — A circle, outside the spreadsheet */
 genVariants('ring', function(t,i,v){
-  if(v===0){ /* Wormhole — throat R=0.7 + large accretion disk */
-    if(Math.random()<.35){ var r=1.4+Math.pow(Math.random(),.65)*2.8, a=Math.random()*Math.PI*2; return [Math.cos(a)*r,rnd(-.12,.12)*(1+(r-1.4)*.3),Math.sin(a)*r*.32]; }
-    var ang=Math.random()*Math.PI*2, d=rnd(-2.2,2.2), rad=.7+Math.abs(d)*.32;
-    return [Math.cos(ang)*rad,d,Math.sin(ang)*rad*.45];
+  if(v===0){ /* A circle, evenly held */
+    var n=34, ni=i%n, ang=ni/n*Math.PI*2, R=2.6;
+    return [R*Math.cos(ang)+rnd(-.1,.1), R*Math.sin(ang)+rnd(-.1,.1), rnd(-.3,.3)];
   }
-  if(v===1){ /* Black hole — accretion + photon sphere + jets */
-    if(Math.random()<.1) return [rnd(-.3,.3),rnd(-.3,.3),rnd(-.3,.3)];
-    var zone=Math.random();
-    if(zone<.32){ var r2=rnd(1.8,4.0), a2=Math.random()*Math.PI*2; return [Math.cos(a2)*r2,rnd(-.07,.07),Math.sin(a2)*r2*.28]; }
-    if(zone<.46){ var r3=rnd(.85,1.1), a3=Math.random()*Math.PI*2; return [Math.cos(a3)*r3,rnd(-.05,.05),Math.sin(a3)*r3]; }
-    var jet2=Math.random()<.5?1:-1, jd=Math.pow(Math.random(),.5)*3.8*jet2, js=Math.max(.04,.3*(1-Math.abs(jd)/4));
-    return [rnd(-js,js)*2,jd,rnd(-js,js)*2];
+  if(v===1){ /* A circle, around a small act of care */
+    if (Math.random()<.22){
+      var ht=t*Math.PI*2;
+      var hx=.9*Math.pow(Math.sin(ht),3);
+      var hy=.7*Math.cos(ht)-.25*Math.cos(2*ht)-.1*Math.cos(3*ht)-.05*Math.cos(4*ht);
+      return [hx+rnd(-.06,.06), hy+rnd(-.06,.06), rnd(-.2,.2)];
+    }
+    var n2=30, ni2=i%n2, ang2=ni2/n2*Math.PI*2, R2=3.0;
+    return [R2*Math.cos(ang2)+rnd(-.1,.1), R2*Math.sin(ang2)+rnd(-.1,.1), rnd(-.3,.3)];
   }
-  if(v===2){ /* Einstein ring + 4 gravitational arcs */
-    if(Math.random()<.18) return [rnd(-.35,.35),rnd(-.35,.35),rnd(-.18,.18)];
-    var arc=i%4, R2=rnd(2.6,3.8), a5=arc*(Math.PI*2/4)+rnd(-.5,.5)+Math.random()*.9;
-    return [Math.cos(a5)*R2,rnd(-.05,.05),Math.sin(a5)*R2*.26];
-  }
-  if(v===3){ /* Vortex funnel — tornado, full height */
-    var y3=(t-.5)*8, rad2=Math.abs(y3)*.55+.14;
-    var a6=Math.random()*Math.PI*2;
-    return [Math.cos(a6)*rad2+rnd(-.07,.07),y3,Math.sin(a6)*rad2*.75+rnd(-.07,.07)];
-  }
-  if(v===4){ /* LHC collision — large storage ring + debris burst */
-    if(Math.random()<.25){ var r5=Math.pow(Math.random(),2)*1.5, th5=Math.random()*Math.PI*2, ph5=Math.acos(rnd(-1,1)); return [r5*Math.sin(ph5)*Math.cos(th5),r5*Math.cos(ph5),r5*Math.sin(ph5)*Math.sin(th5)]; }
-    var a7=Math.random()*Math.PI*2, R5=4.0;
-    return [Math.cos(a7)*R5+rnd(-.07,.07),rnd(-.05,.05),Math.sin(a7)*R5+rnd(-.07,.07)];
-  }
-  /* v5 — Pulsar timing spiral — Archimedean inward */
-  var ang8=t*Math.PI*7, r8=.2+t*4.2;
-  return [r8*Math.cos(ang8)+rnd(-.1,.1),rnd(-.18,.18),r8*Math.sin(ang8)+rnd(-.1,.1)];
-},6);
+  /* v2 — A ripple: the reach of one small act */
+  var rings=[1.0,1.9,2.8,3.6], ri=i%rings.length, R3=rings[ri], a3=Math.random()*Math.PI*2;
+  return [R3*Math.cos(a3)+rnd(-.09,.09), R3*Math.sin(a3)+rnd(-.09,.09), rnd(-.25,.25)];
+},3);
 
 /* FINALE — Solar system: 6 orbital phase variants */
 var ORBITS=[
@@ -1349,6 +1293,21 @@ addEventListener('keydown', function(e){
   var next = secs[Math.min(secs.length-1, Math.max(0, idx + (e.key==='ArrowDown'?1:-1)))];
   e.preventDefault();
   gsap.to(window, { scrollTo:{ y:next }, duration:1, ease:'power3.inOut' });
+});
+
+/* ============================================================
+   INTENT CHOOSER — jump straight to the matching CTA
+============================================================ */
+document.querySelectorAll('.chooser-btn').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var finale = document.querySelector('.finale');
+    var dur = 2.2;
+    gsap.to(window, { scrollTo:{ y:finale }, duration:dur, ease:'power2.inOut' });
+    setTimeout(function(){
+      var el = btn.dataset.target==='linkedin' ? document.getElementById('magnetic') : document.querySelector('.cta-btn-ghost');
+      if (el) gsap.fromTo(el, { scale:1 }, { scale:1.08, duration:.4, yoyo:true, repeat:3, ease:'power1.inOut' });
+    }, dur*1000);
+  });
 });
 
 /* ============================================================
